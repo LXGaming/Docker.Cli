@@ -81,7 +81,7 @@ public class ComposeCommand : AsyncCommand<ComposeSettings> {
             try {
                 containerStates = await GetContainerStatesAsync(files, projectName);
             } catch (Exception ex) {
-                ConsoleUtils.Error(ex, "Encountered error while getting container states");
+                ConsoleUtils.Error(ex, "Encountered an error while getting container states");
                 containerStates = new Dictionary<string, State>();
             }
         } else {
@@ -97,7 +97,7 @@ public class ComposeCommand : AsyncCommand<ComposeSettings> {
             try {
                 return await DockerService.ProcessStatusComposeAsync(files, projectName);
             } catch (Exception ex) {
-                ConsoleUtils.Error(ex, "Encountered error while getting containers");
+                ConsoleUtils.Error(ex, "Encountered an error while getting containers");
                 return [];
             }
         });
