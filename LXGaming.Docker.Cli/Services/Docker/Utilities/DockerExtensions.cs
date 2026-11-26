@@ -13,6 +13,10 @@ public static class DockerExtensions {
             throw new ArgumentException("Config cannot be null.");
         }
 
+        if (response.Config.Labels == null) {
+            throw new ArgumentException("Labels cannot be null.");
+        }
+
         return DockerUtils.GetService(response.Config.Labels);
     }
 
@@ -35,6 +39,10 @@ public static class DockerExtensions {
     public static bool IsHostNetwork(this ContainerInspectResponse response) {
         if (response.NetworkSettings == null) {
             throw new ArgumentException("NetworkSettings cannot be null.");
+        }
+
+        if (response.NetworkSettings.Networks == null) {
+            throw new ArgumentException("Networks cannot be null.");
         }
 
         return DockerUtils.IsHostNetwork(response.NetworkSettings.Networks);

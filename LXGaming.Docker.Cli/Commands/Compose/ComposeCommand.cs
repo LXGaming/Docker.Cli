@@ -11,7 +11,7 @@ namespace LXGaming.Docker.Cli.Commands.Compose;
 
 public class ComposeCommand : AsyncCommand<ComposeSettings> {
 
-    protected override ValidationResult Validate(CommandContext context, ComposeSettings settings) {
+    public override ValidationResult Validate(CommandContext context, ComposeSettings settings) {
         if (context.Remaining.Raw.Count == 0) {
             return ValidationResult.Error("Missing compose arguments");
         }
@@ -25,7 +25,7 @@ public class ComposeCommand : AsyncCommand<ComposeSettings> {
         return base.Validate(context, settings);
     }
 
-    protected override async Task<int> ExecuteAsync(CommandContext context, ComposeSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, ComposeSettings settings,
         CancellationToken cancellationToken) {
         var path = Path.GetFullPath(settings.Path);
         if (!Directory.Exists(path)) {
