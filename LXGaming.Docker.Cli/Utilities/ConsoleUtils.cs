@@ -82,7 +82,8 @@ public static class ConsoleUtils {
         } else {
             var type = $"[{style.Exception.ToMarkup()}]{exception.GetType().FullName.EscapeMarkup()}[/]";
             var message = $"[{style.Message.ToMarkup()}]{exception.Message.EscapeMarkup()}[/]";
-            AnsiConsole.MarkupLine($"{type}: {message}");
+            var stackTrace = $"[{style.NonEmphasized.ToMarkup()}]{exception.StackTrace.EscapeMarkup()}[/]";
+            AnsiConsole.MarkupLine($"{type}: {message}\n{stackTrace}");
         }
     }
 
