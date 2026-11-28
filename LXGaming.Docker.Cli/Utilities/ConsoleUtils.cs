@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Spectre.Console;
 
 namespace LXGaming.Docker.Cli.Utilities;
@@ -65,7 +66,23 @@ public static class ConsoleUtils {
         }
 
         if (exception != null) {
-            AnsiConsole.WriteException(exception);
+            WriteException(exception);
+        }
+    }
+
+    public static void WriteException(Exception exception) {
+        WriteException(exception, new ExceptionStyle());
+    }
+
+    public static void WriteException(Exception exception, ExceptionStyle style) {
+        if (RuntimeFeature.IsDynamicCodeSupported) {
+            AnsiConsole.WriteException(exception, new ExceptionSettings {
+                Style = style
+            });
+        } else {
+            var type = $"[{style.Exception.ToMarkup()}]{exception.GetType().FullName.EscapeMarkup()}[/]";
+            var message = $"[{style.Message.ToMarkup()}]{exception.Message.EscapeMarkup()}[/]";
+            AnsiConsole.MarkupLine($"{type}: {message}");
         }
     }
 

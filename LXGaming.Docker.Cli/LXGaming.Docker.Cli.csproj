@@ -9,10 +9,12 @@
     <Authors>Alex Thomson</Authors>
     <Product>Docker Cli</Product>
     <Copyright>© Alex Thomson. All rights reserved.</Copyright>
+    <NoWarn>$(NoWarn);SYSLIB1220</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(CI)' == 'true' or '$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <PublishAot>true</PublishAot>
     <PublishSelfContained>true</PublishSelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <PublishTrimmed>true</PublishTrimmed>

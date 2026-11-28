@@ -18,38 +18,67 @@ env:
 
 jobs:
   dotnet:
-    name: .NET
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+            runtime: linux
+          - name: macos
+            os: macos-latest
+            runtime: osx
+          - name: windows
+            os: windows-latest
+            runtime: win
+    name: .NET (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Setup Cross Compilation
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes llvm binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu
+      - name: Setup NuGet Environment
+        if: runner.os == 'Windows'
+        run: |
+          echo "NUGET_HTTP_CACHE_PATH=$RUNNER_TEMP\nuget\packages" >> $GITHUB_ENV
+          echo "NUGET_PACKAGES=$RUNNER_TEMP\nuget\http-cache" >> $GITHUB_ENV
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Setup Release
-        if: github.event_name == 'create' && github.event.ref_type == 'tag'
         run: echo "RELEASE_NAME=${GITHUB_REPOSITORY#*/} ${GITHUB_REF_NAME}" >> $GITHUB_ENV
       - name: Restore
         run: dotnet restore
       - name: Test
         run: dotnet test --configuration "$CONFIGURATION" --no-restore --verbosity normal
-      - name: Publish linux-arm64
-        run: dotnet publish --configuration "$CONFIGURATION" --no-restore --runtime linux-arm64
-      - name: Publish linux-x64
-        run: dotnet publish --configuration "$CONFIGURATION" --no-restore --runtime linux-x64
-      - name: Publish osx-arm64
-        run: dotnet publish --configuration "$CONFIGURATION" --no-restore --runtime osx-arm64
-      - name: Publish osx-x64
-        run: dotnet publish --configuration "$CONFIGURATION" --no-restore --runtime osx-x64
-      - name: Publish win-arm64
-        run: dotnet publish --configuration "$CONFIGURATION" --no-restore --runtime win-arm64
-      - name: Publish win-x64
-        run: dotnet publish --configuration "$CONFIGURATION" --no-restore --runtime win-x64
+      - name: Publish arm64
+        run: dotnet publish --configuration "$CONFIGURATION" --no-restore --runtime "${{ matrix.runtime }}-arm64"
+      - name: Publish x64
+        run: dotnet publish --configuration "$CONFIGURATION" --no-restore --runtime "${{ matrix.runtime }}-x64"
       - name: Release
         if: github.event_name == 'create' && github.event.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
+          draft: true
           files: ./dist/*
+          name: ${{ env.RELEASE_NAME }}
+  publish:
+    name: Publish
+    needs: dotnet
+    if: github.event_name == 'create' && github.event.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Release
+        run: echo "RELEASE_NAME=${GITHUB_REPOSITORY#*/} ${GITHUB_REF_NAME}" >> $GITHUB_ENV
+      - name: Release
+        uses: softprops/action-gh-release@v3
+        with:
           generate_release_notes: true
           name: ${{ env.RELEASE_NAME }}

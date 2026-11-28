@@ -1,8 +1,10 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Docker.DotNet;
 using Docker.DotNet.Models;
 using LXGaming.Common.Utilities;
+using LXGaming.Docker.Cli.Utilities;
 
 namespace LXGaming.Docker.Cli.Services.Docker.Utilities;
 
@@ -15,7 +17,12 @@ public static class DockerUtils {
         var instanceProperty = ReflectionUtils.GetRequiredProperty(jsonSerializerType, "Instance", true);
         var optionsField = ReflectionUtils.GetRequiredField(jsonSerializerType, "_options", false);
         var jsonSerializer = instanceProperty.GetMethod!.Invoke(null, []);
-        JsonSerializerOptions = (JsonSerializerOptions) optionsField.GetValue(jsonSerializer)!;
+        var jsonSerializerOptions = (JsonSerializerOptions) optionsField.GetValue(jsonSerializer)!;
+
+        JsonSerializerOptions = new JsonSerializerOptions(jsonSerializerOptions);
+        JsonSerializerOptions.TypeInfoResolver = JsonTypeInfoResolver.Combine(
+            JsonSerializerOptions.TypeInfoResolver,
+            DockerJsonSerializerContext.Default);
     }
 
     public static string GetName(string name) {

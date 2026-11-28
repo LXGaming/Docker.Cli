@@ -1,7 +1,6 @@
 using LXGaming.Docker.Cli.Commands.Compose;
 using LXGaming.Docker.Cli.Commands.Pull;
 using LXGaming.Docker.Cli.Utilities;
-using Spectre.Console;
 using Spectre.Console.Cli;
 
 AppDomain.CurrentDomain.ProcessExit += (_, _) => ConsoleUtils.Shutdown();
@@ -20,7 +19,7 @@ app.Configure(config => {
 try {
     return await app.RunAsync(args);
 } catch (Exception ex) {
-    AnsiConsole.WriteException(ex);
+    ConsoleUtils.WriteException(ex);
     return 1;
 } finally {
     ConsoleUtils.Shutdown();
