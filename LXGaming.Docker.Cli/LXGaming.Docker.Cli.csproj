@@ -31,7 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Docker.DotNet.Enhanced" Version="4.4.1" />
+    <PackageReference Include="Docker.DotNet.Enhanced" Version="4.6.0" />
     <PackageReference Include="LXGaming.Common" Version="1.11.10" />
     <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
   </ItemGroup>
