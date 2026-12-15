@@ -34,7 +34,7 @@ public class ComposeCommand : AsyncCommand<ComposeSettings> {
         }
 
         var choices = !string.IsNullOrEmpty(settings.Name)
-            ? ChoiceUtils.GetFilteredComposeProjects(path, settings.Name)
+            ? ChoiceUtils.GetFilteredComposeProjects(path, settings.Name).ToList()
             : ChoiceUtils.GetComposeProjects(path).ToList();
         if (choices.Count == 0) {
             ConsoleUtils.Error("No compositions available");

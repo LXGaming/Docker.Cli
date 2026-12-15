@@ -41,22 +41,9 @@ public static class ChoiceUtils {
         }
     }
 
-    public static List<Choice> GetFilteredComposeProjects(string path, string name) {
-        var contains = GetComposeProjects(path)
-            .Where(choice => choice.Name?.Contains(name, StringComparison.OrdinalIgnoreCase) == true)
-            .ToList();
-        if (contains.Count == 0) {
-            return [];
-        }
-
-        var equals = contains
-            .Where(choice => choice.Name?.Equals(name, StringComparison.OrdinalIgnoreCase) == true)
-            .ToList();
-        if (equals.Count == 0) {
-            return contains;
-        }
-
-        return equals;
+    public static IEnumerable<Choice> GetFilteredComposeProjects(string path, string name) {
+        return GetComposeProjects(path)
+            .Where(choice => choice.Name?.Contains(name, StringComparison.OrdinalIgnoreCase) == true);
     }
 
     public static IEnumerable<Choice> GetComposeProjects(string path) {
